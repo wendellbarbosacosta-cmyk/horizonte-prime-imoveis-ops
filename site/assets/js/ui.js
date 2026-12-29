@@ -73,6 +73,9 @@
         if (leadTipologia) {
           leadTipologia.value = chosen;
         }
+        if (window.HorizonteSimulator && typeof window.HorizonteSimulator.recalcular === "function") {
+          window.HorizonteSimulator.recalcular(true);
+        }
         const simSection = document.getElementById("simulador");
         if (simSection) {
           simSection.scrollIntoView({ behavior: "smooth" });
