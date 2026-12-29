@@ -68,14 +68,81 @@ def test_n8n_e_apps_script_hardened() -> None:
     assert "$env.PRIVACY_SALT" in raw_n8n
     assert "$env.GOOGLE_SHEETS_SPREADSHEET_ID" in raw_n8n
     assert "$env.CRM_WEBHOOK_URL" in raw_n8n
-    assert "Formula Injection" in raw_n8n
-    assert "salt ? crypto.createHash('sha256')" in raw_n8n
 
     gs = APPS_SCRIPT.read_text(encoding="utf-8")
     assert "LockService.getScriptLock()" in gs
     assert "PropertiesService.getScriptProperties()" in gs
+    assert 'props.getProperty("PRIVACY_SALT")' in gs
+    assert "FAIXAS_RENDA_VALIDAS" in gs
     assert "payload.consentimento_lgpd !== true" in gs
     assert "/^[=+\\-@\\t\\r]/" in gs
+
+    if shutil.which("node") is None:
+        pytest.skip("Node.js não disponível")
+
+    node_code = r"""
+const fs = require("fs");
+const vm = require("vm");
+const assert = require("assert");
+const crypto = require("crypto");
+
+// Executa jsCode real do nó de validação do n8n
+const wf = JSON.parse(fs.readFileSync("integrations/n8n_lead_capture_workflow.json", "utf8"));
+const jsCode = wf.nodes.find((n) => n.id === "node-validate-horizonte").parameters.jsCode;
+const clientHash = crypto.createHash("sha256").update("salt:61900001234").digest("hex");
+
+function runN8n(body, salt = "server-secret") {
+  const fn = new Function("require", "$json", "$env", jsCode);
+  return fn(require, { body }, { PRIVACY_SALT: salt })[0].json;
+}
+
+const ok = runN8n({
+  nome: "=CMD|' /C calc'!A0",
+  whatsapp_mascarado: "(61) *****-1234",
+  contato_hash_sha256: clientHash,
+  tipologia: "Casa Térrea 3 Suítes",
+  faixa_renda: "Acima de R$ 20.000",
+  mensagem: "+SUM(A1:A2)",
+  consentimento_lgpd: true,
+  utm_source: "Meta Ads"
+});
+assert.strictEqual(ok.valido, true);
+assert.ok(ok.nome.startsWith("'="));
+assert.ok(ok.mensagem.startsWith("'+"));
+assert.strictEqual(ok.utm_source, "meta_ads");
+const expectedRehash = crypto
+  .createHash("sha256")
+  .update(`server-secret:${clientHash}`)
+  .digest("hex");
+assert.strictEqual(ok.contato_hash_sha256, expectedRehash);
+
+// Rejeita faixa_renda vazia e hash inválido
+assert.strictEqual(runN8n({
+  nome: "Ana", whatsapp_mascarado: "(61) *****-1234", contato_hash_sha256: clientHash,
+  tipologia: "Casa Térrea 3 Suítes", faixa_renda: "", consentimento_lgpd: true
+}).valido, false);
+assert.strictEqual(runN8n({
+  nome: "Ana", whatsapp_mascarado: "(61) *****-1234", contato_hash_sha256: "invalido",
+  tipologia: "Casa Térrea 3 Suítes", faixa_renda: "Até R$ 6.000", consentimento_lgpd: true
+}).valido, false);
+
+// Executa sanitizarCelula real do Apps Script
+const gs = fs.readFileSync("integrations/google_sheets_apps_script.gs", "utf8");
+const gsCtx = {};
+vm.runInNewContext(gs, gsCtx);
+assert.strictEqual(gsCtx.sanitizarCelula("=1+1"), "'=1+1");
+assert.strictEqual(gsCtx.sanitizarCelula("<b>-2</b>"), "'-2");
+assert.strictEqual(gsCtx.sanitizarCelula("@cmd"), "'@cmd");
+console.log("OK");
+"""
+    res = subprocess.run(
+        ["node", "-e", node_code],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert res.stdout.strip() == "OK"
 
 
 def test_paridade_exata_js_vs_python_simulador_e_lgpd() -> None:

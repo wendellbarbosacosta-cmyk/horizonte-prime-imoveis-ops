@@ -218,9 +218,28 @@
     };
   }
 
+  function sincronizarOpcoesCanal(selectEl, listaCanais) {
+    if (!selectEl || typeof document.createElement !== "function") return;
+    const existentes = new Set(
+      Array.from(selectEl.options || []).map(function (opt) {
+        return opt.value;
+      })
+    );
+    listaCanais.forEach(function (c) {
+      if (!existentes.has(c.utm_source)) {
+        const opt = document.createElement("option");
+        opt.value = c.utm_source;
+        opt.textContent = c.utm_source;
+        selectEl.appendChild(opt);
+        existentes.add(c.utm_source);
+      }
+    });
+  }
+
   function renderizar() {
     const sel = document.getElementById("filter-canal");
     const dados = consolidar(sel ? sel.value : "todos");
+    sincronizarOpcoesCanal(sel, dados.canais);
 
     const elVis = document.getElementById("kpi-visitas");
     const elSim = document.getElementById("kpi-simulacoes");
@@ -294,8 +313,9 @@
 
       exibidos.forEach(function (lead) {
         const tr = document.createElement("tr");
+        const ehWebhook = lead.modo_envio === "webhook_ok";
         const ehDemo = lead.modo_envio === "demo_local" || lead.modo_envio === "fallback_local";
-        if (ehDemo) tr.className = "row-demo";
+        if (ehDemo || ehWebhook) tr.className = "row-demo";
 
         [
           lead.lead_id || "—",
@@ -313,8 +333,8 @@
 
         const tdModo = document.createElement("td");
         const badge = document.createElement("span");
-        badge.className = ehDemo ? "badge-demo" : "badge-sintetico";
-        badge.textContent = ehDemo ? "Demo ao vivo" : "Sintético";
+        badge.className = ehDemo || ehWebhook ? "badge-demo" : "badge-sintetico";
+        badge.textContent = ehWebhook ? "Webhook OK" : ehDemo ? "Demo ao vivo" : "Sintético";
         tdModo.appendChild(badge);
         tr.appendChild(tdModo);
         tbody.appendChild(tr);

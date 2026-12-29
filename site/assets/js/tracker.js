@@ -129,6 +129,14 @@
     window.dataLayer = Array.isArray(window.dataLayer) ? window.dataLayer : [];
     window.dataLayer.push(Object.assign({ event: eventName }, evento));
 
+    if (cfg.GA4_MEASUREMENT_ID && typeof window.gtag === "function") {
+      window.gtag("event", eventName, {
+        section: evento.section,
+        utm_source: evento.utm_source,
+        utm_campaign: evento.utm_campaign
+      });
+    }
+
     if (cfg.META_PIXEL_ID && typeof window.fbq === "function") {
       window.fbq("trackCustom", eventName, {
         section: evento.section,
