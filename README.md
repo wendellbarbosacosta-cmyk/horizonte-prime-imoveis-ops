@@ -12,16 +12,34 @@ Demonstrar uma **Landing Page imobiliária orientada a conversão e qualificaç�
 
 ## Roadmap em Fases (F1–F5)
 
-- **F1 (Concluída nesta etapa):** Arquitetura em grafos (Mermaid em texto), Design System arquitetônico, contratos JSON/LGPD/segurança, motor matemático **Price & SAC** (`src/financing.py`), validadores (`src/contracts.py`), testes e CI.
-- **F2:** Landing Page completa (`375 px` / `1440 px`) + foto editorial arquitetônica + design editável no Canva + SEO/CSP.
-- **F3:** Simulador interativo (`simulator.js`), tracker UTM/eventos (`tracker.js`), formulário de pré-qualificação (`lead_form.js`) e templates Sheets/n8n sem credenciais.
-- **F4:** Gerador sintético de leads e VGV, Painel de Conversão (`painel_conversao.html`) e capa `1280×769`.
-- **F5:** Testes E2E ponta a ponta, auditoria independente, deploy no GitHub Pages e publicação nos canais de freela.
+- **F1: (Concluída)** Arquitetura em grafos (Mermaid em texto), Design System arquitetônico, contratos JSON/LGPD/segurança, motor matemático **Price & SAC** (`src/financing.py`), validadores (`src/contracts.py`), testes e CI.
+- **F2: (Concluída)** Landing Page completa (`375 px` / `1440 px`) + foto editorial arquitetônica + design editável no Canva + SEO/JSON-LD/CSP.
+- **F3: (Concluída)** Simulador interativo (`simulator.js`), tracker UTM/eventos (`tracker.js`), formulário de pré-qualificação (`lead_form.js`) e templates Sheets/n8n sem credenciais.
+- **F4: (Concluída)** Gerador sintético de leads e VGV (`seed=42`), Painel de Conversão (`painel_conversao.html`) e capa `1280×769`.
+- **F5: (Concluída)** Testes E2E ponta a ponta (Node VM + navegador real), auditoria independente e deploy automatizado no GitHub Pages.
 
-## Documentação da F1
+## Demo ao Vivo (GitHub Pages)
+
+- Landing Page Comercial + Simulador Price/SAC: https://wendellbarbosacosta-cmyk.github.io/horizonte-prime-imoveis-ops/
+- Painel de Conversão & VGV Potencial: https://wendellbarbosacosta-cmyk.github.io/horizonte-prime-imoveis-ops/painel_conversao.html
+- Arte editável no Canva: https://canva.link/7hve4yugk25ts1m
+
+## Indicadores Sintéticos de Referência (`seed=42`, 30 dias)
+
+| Indicador | Valor |
+| --- | --- |
+| Visitas rastreadas (UTMs) | **1.640** |
+| Simulações Price/SAC executadas | **412** |
+| Leads qualificados (LGPD ok) | **84** |
+| Taxa de conversão | **5,1%** |
+| VGV potencial acumulado | **R$ 37.680.000** (`R$ 37,7M`) |
+| Telefones brutos expostos | **0** |
+
+## Documentação e Integrações
 
 - [Arquitetura e Engenharia de Grafos](docs/F1_ARQUITETURA_E_GRAFO.md)
 - [Contratos de Dados, Financiamento, Segurança e LGPD](docs/F1_CONTRATOS_DADOS_E_SEGURANCA.md)
+- [Guia de Integrações (Google Sheets & n8n)](integrations/README_INTEGRACOES.md)
 
 ## Como executar lint e testes
 

@@ -139,13 +139,19 @@ def test_validar_tracking_event() -> None:
 
 
 def test_higiene_privacidade_no_repositorio() -> None:
+    import re
+
     termos = (
         "996" + "88",
         "Bach" + "arelado",
         "PR" + "AF",
         "sk" + "-",
         "ghp" + "_",
+        "AK" + "IA",
+        "AI" + "za",
     )
+    padrao_cpf = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
+    padrao_email = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
     extensoes = {
         ".md",
         ".py",
@@ -167,6 +173,8 @@ def test_higiene_privacidade_no_repositorio() -> None:
         if caminho.suffix not in extensoes and caminho.name not in {".env.example", ".gitignore"}:
             continue
         txt = caminho.read_text(encoding="utf-8", errors="ignore")
+        rel = caminho.relative_to(ROOT)
         for termo in termos:
-            rel = caminho.relative_to(ROOT)
             assert termo not in txt, f"Termo proibido em {rel}"
+        assert not padrao_cpf.search(txt), f"Possível CPF em {rel}"
+        assert not padrao_email.search(txt), f"Possível email em {rel}"

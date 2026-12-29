@@ -34,6 +34,7 @@ flowchart TD
     INDEX --> TRK["site/assets/js/tracker.js"]
     INDEX --> LFRM["site/assets/js/lead_form.js"]
     INDEX --> UI["site/assets/js/ui.js"]
+    INDEX --> HERO["site/assets/img/hero-horizonte-prime.png"]
     PANEL["site/painel_conversao.html"] --> CSS
     PANEL --> CFG
     PANEL --> SYNDATA["site/assets/js/synthetic_data.js"]
@@ -43,9 +44,23 @@ flowchart TD
     LFRM --> CFG
     LFRM --> INT_GS["integrations/google_sheets_apps_script.gs"]
     LFRM --> INT_N8N["integrations/n8n_lead_capture_workflow.json"]
-    PY_FIN["src/financing.py"] --> TESTS["tests/test_f1_arquitetura_e_contratos.py"]
-    PY_CON["src/contracts.py"] --> TESTS
-    ENV[".env.example"] --> TESTS
+    INT_DOC["integrations/README_INTEGRACOES.md"] --> INT_GS
+    INT_DOC --> INT_N8N
+    PY_FIN["src/financing.py"] --> T1["tests/test_f1_arquitetura_e_contratos.py"]
+    PY_CON["src/contracts.py"] --> T1
+    PY_SYN["src/synthetic_analytics.py"] --> RES["outputs/horizonte_conversao_resumo.json"]
+    PY_SYN --> SYNDATA
+    PY_COV["src/generate_cover.py"] --> CAPA["outputs/capa_horizonte_prime_1280x769.png"]
+    ENV[".env.example"] --> T1
+    INDEX --> T2["tests/test_f2_landing_page.py"]
+    SIMJS --> T3["tests/test_f3_simulador_e_integracoes.py"]
+    LFRM --> T3
+    INT_GS --> T3
+    INT_N8N --> T3
+    DASHJS --> T4["tests/test_f4_painel_e_capa.py"]
+    CAPA --> T4
+    CI[".github/workflows/ci.yml"] --> T5["tests/test_f5_e2e_e_pages.py"]
+    PAGES[".github/workflows/pages.yml"] --> T5
 ```
 
 ---
